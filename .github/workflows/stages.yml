@@ -1,0 +1,65 @@
+name: Stages
+
+on:
+  workflow_call:
+    secrets:
+      ATTIC_URL:
+        required: false
+      ATTIC_TOKEN:
+        required: false
+      TS_CLIENT_ID:
+        required: false
+      TS_AUDIENCE:
+        required: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  stages:
+    runs-on: ubuntu-26.04
+    env:
+      ATTIC: ${{ github.ref == 'refs/heads/dev' && secrets.ATTIC_URL != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - uses: nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569 # v7.0.2
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('devenv.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
+          save: ${{ github.ref == 'refs/heads/dev' }}
+          gc-max-store-size-linux: 3G
+
+      - name: devenv
+        run: nix profile add "github:cachix/devenv/$(jq -r .nodes.devenv.locked.rev devenv.lock)"
+
+      - name: guard
+        run: devenv tasks run guard --mode single
+
+      - name: check
+        run: devenv tasks run check --mode single
+
+      - name: build
+        run: devenv tasks run build --mode single
+
+      - name: test
+        run: devenv tasks run test --mode single
+
+      - uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        if: env.ATTIC == 'true'
+        with:
+          oauth-client-id: ${{ secrets.TS_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+
+      - name: publish
+        run: devenv tasks run publish --mode single
+        env:
+          SECRETSPEC_PROVIDER: env
+          ATTIC_URL: ${{ secrets.ATTIC_URL }}
+          ATTIC_TOKEN: ${{ secrets.ATTIC_TOKEN }}

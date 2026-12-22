@@ -1,0 +1,14 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+      id-token: write
+    uses: onemorerebuild/gauntlet/.github/workflows/stages.yml@main
+    secrets: inherit
