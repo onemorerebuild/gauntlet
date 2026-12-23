@@ -1,4 +1,4 @@
-# What every repository has to meet. Each task is a check of its own in ci.yml.
+# What every repository has to meet. Each task is a check of its own in verify.yml.
 # REPO is the repository to look at: its own devenv has no say in this.
 { pkgs, ... }:
 {

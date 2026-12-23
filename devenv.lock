@@ -21,11 +21,11 @@
     "loadout": {
       "flake": false,
       "locked": {
-        "lastModified": 1798047834,
-        "narHash": "sha256-29n7fSnVSU9Y7yhsH+QpXOqdzNzIcYYVEVk5Lt5QKfw=",
+        "lastModified": 1798050783,
+        "narHash": "sha256-vBYGXCm7gCdiRK/D51rDLmM78fvRrnhbTxTMyHloKz8=",
         "owner": "onemorerebuild",
         "repo": "loadout",
-        "rev": "2f4c0718ad5677df3d32217ca4cd98bceb5c1844",
+        "rev": "356907a20d7a081fa726ab13d8e3ea1c94670f74",
         "type": "github"
       },
       "original": {
