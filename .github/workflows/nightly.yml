@@ -25,6 +25,7 @@ jobs:
         run: ./plan.sh | tee -a "$GITHUB_OUTPUT"
         env:
           CACHE: ${{ vars.NIKS3_URL }}
+          TOKEN: ${{ secrets.NIKS3_READ_TOKEN }}
           OWNER: ${{ github.repository_owner }}
 
   parts:
@@ -63,6 +64,7 @@ jobs:
       matrix:
         repo: ${{ fromJSON(needs.plan.outputs.repos) }}
     uses: onemorerebuild/gauntlet/.github/workflows/stages.yml@main
+    secrets: inherit
     with:
       repository: ${{ github.repository_owner }}/${{ matrix.repo }}
       ref: dev

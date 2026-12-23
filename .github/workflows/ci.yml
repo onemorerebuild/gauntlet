@@ -12,3 +12,4 @@ jobs:
       actions: read
       id-token: write
     uses: onemorerebuild/gauntlet/.github/workflows/stages.yml@main
+    secrets: inherit
