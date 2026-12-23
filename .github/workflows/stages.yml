@@ -25,6 +25,11 @@ jobs:
           fetch-depth: 0
 
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            max-substitution-jobs = 64
+            http-connections = 128
+            extra-experimental-features = ca-derivations
 
       - uses: Mic92/hestia@dfed9ced335d28978ba74e513939a10db1f71025 # v3.1.0
         with:
@@ -47,6 +52,8 @@ jobs:
         if: vars.NIKS3_URL != ''
         with:
           server-url: ${{ vars.NIKS3_URL }}
+          # Behind Hestia, which has 30 and is nearer.
+          substituter: ${{ vars.NIKS3_URL }}?priority=35
           skip-push: true
 
       - name: devenv
