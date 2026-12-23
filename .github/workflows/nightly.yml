@@ -20,6 +20,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            max-substitution-jobs = 64
+            http-connections = 128
+            extra-experimental-features = ca-derivations
 
       - id: plan
         run: ./plan.sh | tee -a "$GITHUB_OUTPUT"
@@ -39,10 +44,36 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.parts) }}
     steps:
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            max-substitution-jobs = 64
+            http-connections = 128
+            extra-experimental-features = ca-derivations
 
       - uses: Mic92/hestia@dfed9ced335d28978ba74e513939a10db1f71025 # v3.1.0
         with:
           version: v3.1.0
+
+      - name: niks3 login
+        if: vars.NIKS3_URL != ''
+        run: |
+          host=${URL#https://}
+          printf 'machine %s\nlogin nix\npassword %s\n' "${host%%/*}" "$TOKEN" |
+            sudo tee -a /etc/nix/netrc >/dev/null
+          # Nix only warns about a wrong login, and then builds everything itself.
+          curl -fsS -o /dev/null --user "nix:$TOKEN" "https://${host%%/*}/nix-cache-info"
+        env:
+          URL: ${{ vars.NIKS3_URL }}
+          TOKEN: ${{ secrets.NIKS3_READ_TOKEN }}
+
+      - uses: Mic92/niks3-action@53fc4d8be8e7f3693e1a6be91eede40590b0d1d2 # v1.12.0
+        id: niks3
+        if: vars.NIKS3_URL != ''
+        with:
+          server-url: ${{ vars.NIKS3_URL }}
+          # Behind Hestia, which has 30 and is nearer.
+          substituter: ${{ vars.NIKS3_URL }}?priority=35
+          skip-push: true
 
       - name: build
         run: |
@@ -54,6 +85,18 @@ jobs:
         env:
           PACKAGE: ${{ matrix.package }}
           NAMES: ${{ matrix.names }}
+
+      # Also when a part fails: what did get built is not built again.
+      - name: publish
+        if: ${{ !cancelled() && steps.niks3.outputs.auth-token-script != '' }}
+        run: |
+          nix path-info --all --json --json-format 1 |
+            jq -r 'to_entries[] | select(.value.ultimate and .value.deriver) | .key' |
+            xargs "$NIKS3/niks3" push --auth-token-script "$TOKEN"
+        env:
+          NIKS3: ${{ steps.niks3.outputs.binary-dir }}
+          NIKS3_SERVER_URL: ${{ vars.NIKS3_URL }}
+          TOKEN: ${{ steps.niks3.outputs.auth-token-script }}
 
   stages:
     needs: [plan, parts]
