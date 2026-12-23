@@ -1,0 +1,11 @@
+{
+  "loadout": {
+    "input": "devenv",
+    "package": "devenv",
+    "parts": [
+      "nixd nix-cmd-c nix-main-c",
+      "rust_secretspec",
+      "rust_devenv-tasks rust_devenv-shell rust_devenv-tui rust_devenv-eval-cache rust_devenv-proxy"
+    ]
+  }
+}

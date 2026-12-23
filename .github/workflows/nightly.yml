@@ -1,0 +1,68 @@
+name: Nightly
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency: nightly
+
+jobs:
+  plan:
+    runs-on: ubuntu-26.04
+    outputs:
+      parts: ${{ steps.plan.outputs.parts }}
+      repos: ${{ steps.plan.outputs.repos }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - id: plan
+        run: ./plan.sh | tee -a "$GITHUB_OUTPUT"
+        env:
+          CACHE: ${{ vars.NIKS3_URL }}
+          OWNER: ${{ github.repository_owner }}
+
+  parts:
+    needs: plan
+    if: needs.plan.outputs.parts != '[]'
+    name: ${{ matrix.repo }} (${{ matrix.names }})
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.parts) }}
+    steps:
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - uses: Mic92/hestia@dfed9ced335d28978ba74e513939a10db1f71025 # v3.1.0
+        with:
+          version: v3.1.0
+
+      - name: build
+        run: |
+          drv=$(nix path-info --derivation "$PACKAGE")
+          nix-store -qR "$drv" > all
+          for name in $NAMES; do
+            grep -E "/[a-z0-9]{32}-$name-[^-/]*\.drv$" all
+          done | sed 's/$/^*/' | xargs nix build --no-link
+        env:
+          PACKAGE: ${{ matrix.package }}
+          NAMES: ${{ matrix.names }}
+
+  stages:
+    needs: [plan, parts]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.repos != '[]' }}
+    name: ${{ matrix.repo }}
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJSON(needs.plan.outputs.repos) }}
+    uses: onemorerebuild/gauntlet/.github/workflows/stages.yml@main
+    with:
+      repository: ${{ github.repository_owner }}/${{ matrix.repo }}
+      ref: dev
