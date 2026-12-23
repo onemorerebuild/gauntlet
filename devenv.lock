@@ -14,23 +14,22 @@
         "dir": "src/modules",
         "owner": "cachix",
         "repo": "devenv",
-        "rev": "16e9fae1ebbb34c5a8d5a80722a89ad012d45ce5",
         "type": "github"
       }
     },
     "loadout": {
       "flake": false,
       "locked": {
-        "lastModified": 1798050783,
-        "narHash": "sha256-vBYGXCm7gCdiRK/D51rDLmM78fvRrnhbTxTMyHloKz8=",
+        "lastModified": 1798039469,
+        "narHash": "sha256-6wvOpJos6ibiSp5PEcl36eAXR3nilRGWTYNN5RvClYQ=",
         "owner": "onemorerebuild",
         "repo": "loadout",
-        "rev": "356907a20d7a081fa726ab13d8e3ea1c94670f74",
+        "rev": "58ea65920154c6abacd9085e6465a1ae75315ec6",
         "type": "github"
       },
       "original": {
         "owner": "onemorerebuild",
-        "ref": "base",
+        "ref": "main",
         "repo": "loadout",
         "type": "github"
       }
@@ -49,8 +48,8 @@
       },
       "original": {
         "owner": "cachix",
+        "ref": "rolling",
         "repo": "devenv-nixpkgs",
-        "rev": "b85fb0e0ef73cf33bd9411b5cb0329e107265c8d",
         "type": "github"
       }
     },

@@ -2,7 +2,7 @@ require_version: ">=2.4.1"
 
 inputs:
   loadout:
-    url: github:onemorerebuild/loadout/base
+    url: github:onemorerebuild/loadout/main
     flake: false
 
 imports:
