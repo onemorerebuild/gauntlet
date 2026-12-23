@@ -6,4 +6,4 @@ inputs:
     flake: false
 
 imports:
-  - loadout/profiles/base
+  - loadout/base

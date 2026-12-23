@@ -1,0 +1,24 @@
+name: Policy
+description: One thing every repository has to meet
+inputs:
+  check:
+    required: true
+  cache:
+    required: true
+  token:
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: $/setup
+      with:
+        cache: ${{ inputs.cache }}
+        token: ${{ inputs.token }}
+        lock: ${{ github.action_path }}/devenv.lock
+
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: devenv tasks run "policy:$CHECK"
+      env:
+        CHECK: ${{ inputs.check }}
+        REPO: ${{ github.workspace }}
