@@ -30,6 +30,7 @@
       },
       "original": {
         "owner": "onemorerebuild",
+        "ref": "main",
         "repo": "loadout",
         "type": "github"
       }
