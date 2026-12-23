@@ -36,6 +36,8 @@ jobs:
           host=${URL#https://}
           printf 'machine %s\nlogin nix\npassword %s\n' "${host%%/*}" "$TOKEN" |
             sudo tee -a /etc/nix/netrc >/dev/null
+          # Nix only warns about a wrong login, and then builds everything itself.
+          curl -fsS -o /dev/null --user "nix:$TOKEN" "https://${host%%/*}/nix-cache-info"
         env:
           URL: ${{ vars.NIKS3_URL }}
           TOKEN: ${{ secrets.NIKS3_READ_TOKEN }}
