@@ -1,0 +1,25 @@
+name: Triage
+description: Labels and a comment on a pull request
+inputs:
+  cache:
+    required: true
+  token:
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: $/setup
+      with:
+        cache: ${{ inputs.cache }}
+        token: ${{ inputs.token }}
+        lock: ${{ github.action_path }}/../policy/devenv.lock
+
+    - shell: bash
+      working-directory: ${{ github.action_path }}/../policy
+      run: devenv tasks run triage:comment
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.workspace }}
+        PR: ${{ github.event.pull_request.html_url }}
+        BASE: ${{ github.event.pull_request.base.sha }}
+        HEAD: ${{ github.event.pull_request.head.sha }}

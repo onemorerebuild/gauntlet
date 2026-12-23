@@ -2,6 +2,8 @@
 # REPO is the repository to look at: its own devenv has no say in this.
 { pkgs, ... }:
 {
+  imports = [ ./triage.nix ];
+
   cachix.enable = false;
 
   packages = [

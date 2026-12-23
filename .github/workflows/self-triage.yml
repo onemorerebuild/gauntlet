@@ -1,0 +1,16 @@
+name: Self triage
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+
+jobs:
+  triage:
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/triage.yml
+    secrets: inherit
