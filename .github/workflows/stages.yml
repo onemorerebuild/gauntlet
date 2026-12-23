@@ -51,9 +51,16 @@ jobs:
 
       - name: devenv
         run: |
-          nix profile add "github:cachix/devenv/$(jq -r .nodes.devenv.locked.rev devenv.lock)"
+          rev=$(jq -r .nodes.devenv.locked.rev devenv.lock)
+          # The pin names the package, so Nix does not have to read the source of nixpkgs to find it.
+          package=$(curl -fsS --user "nix:$TOKEN" "${URL%/}/pins/devenv-$rev") || package=
+          [[ $package == /nix/store/* ]] || package=github:cachix/devenv/$rev
+          nix profile add "$package"
           # Hestia sees only what is built here, and devenv may come from niks3.
           "$HESTIA_BIN" hook --socket "$HESTIA_SOCKET" "$(nix path-info "$(readlink -f "$(command -v devenv)")")"
+        env:
+          URL: ${{ vars.NIKS3_URL }}
+          TOKEN: ${{ secrets.NIKS3_READ_TOKEN }}
 
       - name: guard
         run: devenv tasks run guard --mode single
