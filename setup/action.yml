@@ -1,0 +1,63 @@
+name: Setup
+description: Nix, the caches and devenv
+inputs:
+  cache:
+    description: Address of niks3
+  token:
+    description: Password to read from niks3
+  lock:
+    description: The devenv.lock that says which devenv
+    default: devenv.lock
+runs:
+  using: composite
+  steps:
+    - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      with:
+        extra_nix_config: |
+          max-substitution-jobs = 64
+          http-connections = 128
+          extra-experimental-features = ca-derivations
+
+    - uses: Mic92/hestia@dfed9ced335d28978ba74e513939a10db1f71025 # v3.1.0
+      with:
+        version: v3.1.0
+
+    - name: log in to niks3
+      shell: bash
+      run: |
+        host=${URL#https://}
+        printf 'machine %s\nlogin nix\npassword %s\n' "${host%%/*}" "$TOKEN" |
+          sudo tee -a /etc/nix/netrc >/dev/null
+        # Nix only warns about a wrong login, and then builds everything itself.
+        curl -fsS -o /dev/null --user "nix:$TOKEN" "https://${host%%/*}/nix-cache-info"
+      env:
+        URL: ${{ inputs.cache }}
+        TOKEN: ${{ inputs.token }}
+
+    - uses: Mic92/niks3-action@53fc4d8be8e7f3693e1a6be91eede40590b0d1d2 # v1.12.0
+      id: niks3
+      with:
+        server-url: ${{ inputs.cache }}
+        # Behind Hestia, which has 30 and is nearer.
+        substituter: ${{ inputs.cache }}?priority=35
+        skip-push: true
+
+    - name: devenv
+      shell: bash
+      run: |
+        rev=$(jq -r .nodes.devenv.locked.rev "$LOCK")
+        # The pin names the package, so Nix does not have to read the source of nixpkgs to find it.
+        package=$(curl -fsS --user "nix:$TOKEN" "${URL%/}/pins/devenv-$rev") || package=
+        [[ $package == /nix/store/* ]] || package=github:cachix/devenv/$rev
+        nix profile add "$package"
+        # Hestia sees only what is built here, and devenv may come from niks3.
+        "$HESTIA_BIN" hook --socket "$HESTIA_SOCKET" "$(nix path-info "$(readlink -f "$(command -v devenv)")")"
+        {
+          echo "NIKS3_SERVER_URL=$URL"
+          echo "NIKS3_AUTH_TOKEN_SCRIPT=$SCRIPT"
+        } >> "$GITHUB_ENV"
+      env:
+        LOCK: ${{ inputs.lock }}
+        URL: ${{ inputs.cache }}
+        TOKEN: ${{ inputs.token }}
+        SCRIPT: ${{ steps.niks3.outputs.auth-token-script }}

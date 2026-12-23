@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [main, "gh-readonly-queue/**"]
+  merge_group:
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: onemorerebuild/gauntlet/.github/workflows/stages.yml@main
+    secrets: inherit
+
+  # The version of this commit, next to the one the other repositories use.
+  new:
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
