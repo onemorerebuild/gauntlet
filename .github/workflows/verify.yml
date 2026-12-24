@@ -17,35 +17,39 @@ jobs:
       matrix:
         check: [devenv, secrets]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: $/policy
+      - name: Set up Nix and devenv
+        uses: $/setup
         with:
-          task: policy:${{ matrix.check }}
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
+          devenv: gauntlet
+      - name: Check ${{ matrix.check }}
+        uses: $/policy
+        with:
+          task: policy:${{ matrix.check }}
 
   # Then the devenv of the repository, with all its tests.
   test:
     needs: policy
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: $/setup
+      - name: Set up Nix and devenv
+        uses: $/setup
         with:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
-      - run: devenv test
-        env:
-          # The upload is below. loadout v0.1.0 still has one of its own, that looks at this.
-          NIKS3_SERVER_URL: ""
-      - if: github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write'
+      - name: Test
+        uses: $/test
+      - name: Upload to niks3
+        if: github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write'
         uses: $/policy
         with:
           task: upload:niks3
-          setup: "false"
-          cache: ${{ vars.NIKS3_URL }}
-          token: ${{ secrets.NIKS3_READ_TOKEN }}

@@ -5,9 +5,9 @@ inputs:
     description: Address of niks3
   token:
     description: Password to read from niks3
-  lock:
-    description: The devenv.lock that says which devenv
-    default: devenv.lock
+  devenv:
+    description: Whose devenv.lock says which devenv, repository or gauntlet
+    default: repository
 runs:
   using: composite
   steps:
@@ -57,7 +57,7 @@ runs:
           echo "NIKS3_AUTH_TOKEN_SCRIPT=$SCRIPT"
         } >> "$GITHUB_ENV"
       env:
-        LOCK: ${{ inputs.lock }}
+        LOCK: ${{ inputs.devenv == 'gauntlet' && format('{0}/../policy/devenv.lock', github.action_path) || 'devenv.lock' }}
         URL: ${{ inputs.cache }}
         TOKEN: ${{ inputs.token }}
         SCRIPT: ${{ steps.niks3.outputs.auth-token-script }}

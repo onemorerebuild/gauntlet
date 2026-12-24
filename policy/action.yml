@@ -1,28 +1,12 @@
 name: Policy
-description: Runs one task of the devenv of gauntlet on a repository
+description: Runs one task of the devenv of gauntlet on a repository. Needs setup.
 inputs:
   task:
     description: Name of the task, such as policy:secrets
     required: true
-  cache:
-    description: Address of niks3
-    required: true
-  token:
-    description: Password to read from niks3
-    required: true
-  setup:
-    description: Set to false when setup already ran in this job
-    default: "true"
 runs:
   using: composite
   steps:
-    - if: inputs.setup == 'true'
-      uses: $/setup
-      with:
-        cache: ${{ inputs.cache }}
-        token: ${{ inputs.token }}
-        lock: ${{ github.action_path }}/devenv.lock
-
     - shell: bash
       working-directory: ${{ github.action_path }}
       run: devenv tasks run "$TASK"
