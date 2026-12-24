@@ -8,10 +8,7 @@ permissions:
   actions: read
   id-token: write
 
-# What matters most and takes least goes first, and nothing starts after a failure. The checks that every
-# repository has to meet always run at GitHub, so that a repository cannot move them.
 jobs:
-  # Runs nothing of the repository.
   secrets:
     name: Check for secrets
     runs-on: ubuntu-26.04
@@ -31,7 +28,6 @@ jobs:
         with:
           task: policy:secrets
 
-  # Reads the devenv of the repository, without running its tests.
   devenv:
     name: Check devenv
     needs: secrets
@@ -52,7 +48,6 @@ jobs:
         with:
           task: policy:devenv
 
-  # The devenv of the repository, with all its tests.
   test:
     name: Run tests
     needs: devenv

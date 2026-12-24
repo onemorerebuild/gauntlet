@@ -14,7 +14,6 @@ jobs:
     uses: onemorerebuild/gauntlet/.github/workflows/stages.yml@main
     secrets: inherit
 
-  # The version of this commit, next to the one the other repositories use.
   gauntlet:
     permissions:
       contents: read

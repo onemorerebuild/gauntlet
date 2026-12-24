@@ -30,7 +30,7 @@ runs:
         host=${URL#https://}
         printf 'machine %s\nlogin nix\npassword %s\n' "${host%%/*}" "$TOKEN" |
           sudo tee -a /etc/nix/netrc >/dev/null
-        # Nix only warns about a wrong login, and then builds everything itself.
+        # Nix only warns about a wrong login
         curl -fsS -o /dev/null --user "nix:$TOKEN" "https://${host%%/*}/nix-cache-info"
       env:
         URL: ${{ inputs.cache }}
@@ -41,7 +41,7 @@ runs:
       id: niks3
       with:
         server-url: ${{ inputs.cache }}
-        # Behind Hestia, which has 30 and is nearer.
+        # After Hestia, which has 30
         substituter: ${{ inputs.cache }}?priority=35
         skip-push: true
 
@@ -49,11 +49,11 @@ runs:
       shell: bash
       run: |
         rev=$(jq -r .nodes.devenv.locked.rev "$LOCK")
-        # The pin names the package, so Nix does not have to read the source of nixpkgs to find it.
+        # A pin, because evaluating it needs the source of nixpkgs
         package=$(curl -fsS --user "nix:$TOKEN" "${URL%/}/pins/devenv-$rev") || package=
         [[ $package == /nix/store/* ]] || package=github:cachix/devenv/$rev
         nix profile add "$package"
-        # Hestia sees only what is built here, and devenv may come from our own cache.
+        # Hestia keeps only what is built here
         "$HESTIA_BIN" hook --socket "$HESTIA_SOCKET" "$(nix path-info "$(readlink -f "$(command -v devenv)")")"
         {
           echo "NIKS3_SERVER_URL=$URL"

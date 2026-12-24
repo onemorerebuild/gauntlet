@@ -4,7 +4,7 @@ inputs:
   loadout:
     url: github:onemorerebuild/loadout/main
     flake: false
-  # The commits of the base. Named here too, or devenv asks GitHub for them at every start.
+  # Same commits as the base, so that it starts offline
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/b85fb0e0ef73cf33bd9411b5cb0329e107265c8d
   devenv:

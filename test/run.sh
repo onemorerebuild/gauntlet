@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Runs devenv test. The log runs along in a closed group, and below that is what came out of it.
 set -uo pipefail
 
-# verify.yml uploads, after this. loadout v0.1.0 still has an upload of its own, that looks at this.
+# loadout v0.1.0 uploads too when this is set
 unset NIKS3_SERVER_URL
 
 log=$(mktemp)
@@ -14,7 +13,6 @@ sed -i 's/\x1b\[[0-9;]*m//g' "$log"
 
 hooks=$(sed '/^#/d' .pre-commit-config.yaml 2>/dev/null |
   jq -r '[.repos[].hooks[] | select(.stages | index("pre-commit") or index("pre-push")) | .id] | unique | join(", ")')
-# Steps that only wait for others have no command.
 steps=$(sed -nE 's/^(✓|✖) Running ([a-z0-9-]+:[^ ]+) in ([^ ]+)( \(failed\))?$/\1 \2 \3/p' "$log")
 
 # shellcheck disable=SC1091
@@ -29,7 +27,6 @@ else
   echo "Failed, $where"
   grep -E '\.(Failed)$' "$log" | sort -u | sed -E 's/\.+Failed$//; s/^ */  ✖ /'
   echo
-  # What the failed steps said, without the progress of Nix.
   grep -vE '^(• |✓ |copying path|unpacking|building |  /nix/store/|this (path|derivation)|these |warning: ignoring the client|  evaluating file|✖ )|\.(Passed|Skipped)$|\)Skipped$|^ *$' "$log" | tail -n 60
 fi
 echo
