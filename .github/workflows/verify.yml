@@ -22,7 +22,7 @@ jobs:
           fetch-depth: 0
       - uses: $/policy
         with:
-          check: ${{ matrix.check }}
+          task: policy:${{ matrix.check }}
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
 
@@ -39,3 +39,13 @@ jobs:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
       - run: devenv test
+        env:
+          # The upload is below. loadout v0.1.0 still has one of its own, that looks at this.
+          NIKS3_SERVER_URL: ""
+      - if: github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write'
+        uses: $/policy
+        with:
+          task: upload:niks3
+          setup: "false"
+          cache: ${{ vars.NIKS3_URL }}
+          token: ${{ secrets.NIKS3_READ_TOKEN }}
