@@ -64,6 +64,11 @@ jobs:
           token: ${{ secrets.NIKS3_READ_TOKEN }}
       - name: Run tests
         uses: $/test
+      - name: Build and test the flake
+        if: hashFiles('flake.nix') != ''
+        uses: $/policy
+        with:
+          task: build:flake
       - name: Upload to the cache
         if: github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write'
         uses: $/policy

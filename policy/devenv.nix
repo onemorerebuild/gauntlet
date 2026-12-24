@@ -1,7 +1,10 @@
 # REPO is the repository to check
 { pkgs, ... }:
 {
-  imports = [ ./upload.nix ];
+  imports = [
+    ./build.nix
+    ./upload.nix
+  ];
 
   cachix.enable = false;
 
