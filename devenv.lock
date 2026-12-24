@@ -18,20 +18,102 @@
         "type": "github"
       }
     },
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "nib",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1797112326,
+        "narHash": "sha256-0ncpjIJXktcXMzmo7vffIra7C3X6xG5gl9mcfq9o7Yk=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "2d8b7ddf13dbde7c672784fb3dc9dce9f7adf9a7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
+    "flake-compat": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767039857,
+        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
+        "owner": "NixOS",
+        "repo": "flake-compat",
+        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
+    "git-hooks": {
+      "inputs": {
+        "flake-compat": "flake-compat",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796777749,
+        "narHash": "sha256-qcyNjaO/v0malsq7dh6Q8xyRVg1Q5GuRKPokD8iQVCM=",
+        "owner": "cachix",
+        "repo": "git-hooks.nix",
+        "rev": "98ad280009bf252197b1ea9f47830b1792c48659",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cachix",
+        "repo": "git-hooks.nix",
+        "rev": "98ad280009bf252197b1ea9f47830b1792c48659",
+        "type": "github"
+      }
+    },
     "loadout": {
       "flake": false,
       "locked": {
-        "lastModified": 1798053752,
-        "narHash": "sha256-vBYGXCm7gCdiRK/D51rDLmM78fvRrnhbTxTMyHloKz8=",
+        "lastModified": 1798107311,
+        "narHash": "sha256-1OwB4XjQnEtiarmSwebQ9o/A7Zo8mP0IRXhqSYch0LE=",
         "owner": "onemorerebuild",
         "repo": "loadout",
-        "rev": "f5754460030e74bf64c06cd01f6f4cfc2757312a",
+        "rev": "36378788ace37077b432cc3669f9f1e3836c9ba6",
         "type": "github"
       },
       "original": {
         "owner": "onemorerebuild",
         "ref": "main",
         "repo": "loadout",
+        "type": "github"
+      }
+    },
+    "nib": {
+      "inputs": {
+        "fenix": "fenix",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798056330,
+        "narHash": "sha256-C4GzKfz4HbVCgqmae88VakQ1tAKXgnuWeSxi0FKMhfc=",
+        "owner": "manic-systems",
+        "repo": "nib",
+        "rev": "1899270084f3ea30e4773275ab238003e7ff6c18",
+        "type": "github"
+      },
+      "original": {
+        "owner": "manic-systems",
+        "repo": "nib",
+        "rev": "1899270084f3ea30e4773275ab238003e7ff6c18",
         "type": "github"
       }
     },
@@ -74,8 +156,27 @@
     "root": {
       "inputs": {
         "devenv": "devenv",
+        "git-hooks": "git-hooks",
         "loadout": "loadout",
+        "nib": "nib",
         "nixpkgs": "nixpkgs"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796950381,
+        "narHash": "sha256-BbR8+M4xH/fu1OZJQW9wHql+CHuAbvLMK/ha11Y3keE=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "271bcc0ad9d89541511fbd9288e8a613b53bafc5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
       }
     }
   },

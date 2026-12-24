@@ -9,33 +9,63 @@ permissions:
   id-token: write
 
 jobs:
-  # First what every repository has to meet, whatever is in its devenv.
-  policy:
-    name: ${{ matrix.check }}
+  secrets:
+    name: Check for secrets
     runs-on: ubuntu-26.04
-    strategy:
-      matrix:
-        check: [devenv, secrets]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: $/policy
+      - name: Set up Nix and devenv
+        uses: $/setup
         with:
-          check: ${{ matrix.check }}
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
+          devenv: gauntlet
+      - name: Check for secrets
+        uses: $/policy
+        with:
+          task: policy:secrets
 
-  # Then the devenv of the repository, with all its tests.
-  test:
-    needs: policy
+  devenv:
+    name: Check devenv
+    needs: secrets
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: $/setup
+      - name: Set up Nix and devenv
+        uses: $/setup
         with:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
-      - run: devenv test
+          devenv: gauntlet
+      - name: Check devenv
+        uses: $/policy
+        with:
+          task: policy:devenv
+
+  test:
+    name: Run tests
+    needs: devenv
+    runs-on: ${{ vars.RUNNER || 'ubuntu-26.04' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Nix and devenv
+        uses: $/setup
+        with:
+          cache: ${{ vars.NIKS3_URL }}
+          token: ${{ secrets.NIKS3_READ_TOKEN }}
+      - name: Run tests
+        uses: $/test
+      - name: Upload to the cache
+        if: github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write'
+        uses: $/policy
+        with:
+          task: upload:cache

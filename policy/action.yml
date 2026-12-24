@@ -1,24 +1,15 @@
 name: Policy
-description: One thing every repository has to meet
+description: Runs one task of the devenv of gauntlet on a repository. Needs setup.
 inputs:
-  check:
-    required: true
-  cache:
-    required: true
-  token:
+  task:
+    description: Name of the task, such as policy:secrets
     required: true
 runs:
   using: composite
   steps:
-    - uses: $/setup
-      with:
-        cache: ${{ inputs.cache }}
-        token: ${{ inputs.token }}
-        lock: ${{ github.action_path }}/devenv.lock
-
     - shell: bash
       working-directory: ${{ github.action_path }}
-      run: devenv tasks run "policy:$CHECK"
+      run: devenv tasks run "$TASK"
       env:
-        CHECK: ${{ inputs.check }}
+        TASK: ${{ inputs.task }}
         REPO: ${{ github.workspace }}

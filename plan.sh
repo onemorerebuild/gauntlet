@@ -17,15 +17,15 @@ for repo in $(jq -r 'keys[]' repos.json); do
   hash=$(basename "$path" | cut -c1-32)
   status=$(curl -sS -o /dev/null -w '%{http_code}' --user "nix:$TOKEN" "${CACHE%/}/$hash.narinfo")
   case $status in
-  200)
-    echo "$repo: $package is in the cache" >&2
-    continue
-    ;;
-  404) ;;
-  *)
-    echo "The cache answers $status" >&2
-    exit 1
-    ;;
+    200)
+      echo "$repo: $package is in the cache" >&2
+      continue
+      ;;
+    404) ;;
+    *)
+      echo "The cache answers $status" >&2
+      exit 1
+      ;;
   esac
   echo "$repo: building $package" >&2
   parts=$(jq -c --arg repo "$repo" --arg package "$package" --argjson entry "$entry" \

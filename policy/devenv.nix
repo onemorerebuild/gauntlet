@@ -1,27 +1,43 @@
-# What every repository has to meet. Each task is a check of its own in verify.yml.
-# REPO is the repository to look at: its own devenv has no say in this.
+# REPO is the repository to check
 { pkgs, ... }:
 {
+  imports = [ ./upload.nix ];
+
   cachix.enable = false;
 
   packages = [
     pkgs.git
     pkgs.gitleaks
-    pkgs.yq-go
+    pkgs.jq
   ];
 
   tasks = {
-    "policy:devenv".exec = ''
-      cd "$REPO"
-      fail() { echo "$1"; exit 1; }
-      [ -f devenv.yaml ] || fail "there is no devenv.yaml"
-      git ls-files --error-unmatch devenv.lock >/dev/null 2>&1 || fail "devenv.lock is not committed"
-      yq -e '.imports[] | select(. == "loadout/base" or . == "./base")' devenv.yaml >/dev/null 2>&1 ||
-        fail "devenv.yaml does not import loadout/base"
-    '';
+    "policy:devenv" = {
+      showOutput = true;
+      exec = ''
+        cd "$REPO"
+        failed=0
+        ask() {
+          local what=$1 why=$2
+          shift 2
+          if "$@" >/dev/null 2>&1; then echo "✓ $what"; else echo "✖ $what: $why"; failed=1; fi
+        }
+        base() {
+          local hook=git-hooks.hooks.gitleaks.enable
+          env -u DEVENV_ROOT devenv --no-tui eval "$hook" | jq -e --arg hook "$hook" '.[$hook] == true'
+        }
+        ask "devenv.yaml" "there is none" test -f devenv.yaml
+        ask "devenv.lock" "it is not committed" git ls-files --error-unmatch devenv.lock
+        ask "base of loadout" "gitleaks is not on" base
+        exit "$failed"
+      '';
+    };
 
-    "policy:secrets".exec = ''
-      gitleaks git "$REPO" --log-opts="--full-history HEAD" --redact --no-banner
-    '';
+    "policy:secrets" = {
+      showOutput = true;
+      exec = ''
+        gitleaks git "$REPO" --log-opts="--full-history HEAD" --redact --no-banner
+      '';
+    };
   };
 }
