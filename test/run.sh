@@ -17,10 +17,16 @@ hooks=$(sed '/^#/d' .pre-commit-config.yaml 2>/dev/null |
 # Steps that only wait for others have no command.
 steps=$(sed -nE 's/^(✓|✖) Running ([a-z0-9-]+:[^ ]+) in ([^ ]+)( \(failed\))?$/\1 \2 \3/p' "$log")
 
+# shellcheck disable=SC1091
+where="on $(. /etc/os-release && echo "$ID $VERSION_ID") (${RUNNER_ENVIRONMENT:-local})"
+with="devenv $(devenv --version | cut -d' ' -f2)"
+loadout=$(jq -r '.nodes.loadout // empty | "loadout \(.original.ref // "") (\(.locked.rev[0:7]))"' devenv.lock)
+where="$where, $with${loadout:+, $loadout}"
+
 if [ "$status" = 0 ]; then
-  echo "All good."
+  echo "All good, $where"
 else
-  echo "Failed:"
+  echo "Failed, $where"
   grep -E '\.(Failed)$' "$log" | sort -u | sed -E 's/\.+Failed$//; s/^ */  ✖ /'
   echo
   # What the failed steps said, without the progress of Nix.
@@ -33,6 +39,8 @@ echo "Hooks: $hooks"
 
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
+    echo "Ran $where"
+    echo
     echo "| | Step | Time |"
     echo "| --- | --- | --- |"
     printf '%s\n' "$steps" | while read -r mark name time; do echo "| $mark | $name | $time |"; done

@@ -15,7 +15,7 @@ jobs:
     secrets: inherit
 
   # The version of this commit, next to the one the other repositories use.
-  verify:
+  gauntlet:
     permissions:
       contents: read
       actions: read

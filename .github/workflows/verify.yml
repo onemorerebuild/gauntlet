@@ -11,11 +11,16 @@ permissions:
 jobs:
   # First what every repository has to meet, whatever is in its devenv.
   policy:
-    name: ${{ matrix.check }}
+    name: ${{ matrix.name }}
+    # Always at GitHub, so that a repository cannot move it.
     runs-on: ubuntu-26.04
     strategy:
       matrix:
-        check: [devenv, secrets]
+        include:
+          - name: Check devenv
+            task: policy:devenv
+          - name: Check for secrets
+            task: policy:secrets
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,15 +32,16 @@ jobs:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
           devenv: gauntlet
-      - name: Check ${{ matrix.check }}
+      - name: ${{ matrix.name }}
         uses: $/policy
         with:
-          task: policy:${{ matrix.check }}
+          task: ${{ matrix.task }}
 
   # Then the devenv of the repository, with all its tests.
   test:
+    name: Run tests
     needs: policy
-    runs-on: ubuntu-26.04
+    runs-on: ${{ vars.RUNNER || 'ubuntu-26.04' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,10 +52,10 @@ jobs:
         with:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
-      - name: Test
+      - name: Run tests
         uses: $/test
-      - name: Upload to niks3
+      - name: Upload to the cache
         if: github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write'
         uses: $/policy
         with:
-          task: upload:niks3
+          task: upload:cache

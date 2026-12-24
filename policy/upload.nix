@@ -4,7 +4,7 @@
 
   # Only after the tests. A build task links its results in the state of devenv: they may come from another
   # cache, and then they were not built here.
-  tasks."upload:niks3".exec = ''
+  tasks."upload:cache".exec = ''
     set -euo pipefail
     shopt -s nullglob
     cd "$REPO"
