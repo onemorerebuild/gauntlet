@@ -8,19 +8,13 @@ permissions:
   actions: read
   id-token: write
 
+# What matters most and takes least goes first, and nothing starts after a failure. The checks that every
+# repository has to meet always run at GitHub, so that a repository cannot move them.
 jobs:
-  # First what every repository has to meet, whatever is in its devenv.
-  policy:
-    name: ${{ matrix.name }}
-    # Always at GitHub, so that a repository cannot move it.
+  # Runs nothing of the repository.
+  secrets:
+    name: Check for secrets
     runs-on: ubuntu-26.04
-    strategy:
-      matrix:
-        include:
-          - name: Check devenv
-            task: policy:devenv
-          - name: Check for secrets
-            task: policy:secrets
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,15 +26,36 @@ jobs:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
           devenv: gauntlet
-      - name: ${{ matrix.name }}
+      - name: Check for secrets
         uses: $/policy
         with:
-          task: ${{ matrix.task }}
+          task: policy:secrets
 
-  # Then the devenv of the repository, with all its tests.
+  # Reads the devenv of the repository, without running its tests.
+  devenv:
+    name: Check devenv
+    needs: secrets
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Nix and devenv
+        uses: $/setup
+        with:
+          cache: ${{ vars.NIKS3_URL }}
+          token: ${{ secrets.NIKS3_READ_TOKEN }}
+          devenv: gauntlet
+      - name: Check devenv
+        uses: $/policy
+        with:
+          task: policy:devenv
+
+  # The devenv of the repository, with all its tests.
   test:
     name: Run tests
-    needs: policy
+    needs: devenv
     runs-on: ${{ vars.RUNNER || 'ubuntu-26.04' }}
     steps:
       - name: Checkout
