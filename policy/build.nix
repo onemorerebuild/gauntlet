@@ -7,10 +7,11 @@
 
       # upload:cache sends everything that is linked in this directory
       mkdir -p .devenv/state/build
-      system=$(nix eval --impure --raw --expr builtins.currentSystem)
-      nix eval --json ".#packages.$system" --apply builtins.attrNames |
+      # A flake does not have to have packages
+      nix eval --json --impure --expr \
+        "builtins.attrNames ((builtins.getFlake \"git+file://$REPO\").packages.\''${builtins.currentSystem} or { })" |
         jq -r '.[] | ".#" + .' |
-        xargs nix build --out-link .devenv/state/build/package --print-build-logs
+        xargs --no-run-if-empty nix build --out-link .devenv/state/build/package --print-build-logs
 
       nix flake check --print-build-logs
     '';
