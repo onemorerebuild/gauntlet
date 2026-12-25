@@ -1,0 +1,76 @@
+name: Verify
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+jobs:
+  secrets:
+    name: Check for secrets
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Nix and devenv
+        uses: $/setup
+        with:
+          cache: ${{ vars.NIKS3_URL }}
+          token: ${{ secrets.NIKS3_READ_TOKEN }}
+          devenv: gauntlet
+      - name: Check for secrets
+        uses: $/policy
+        with:
+          task: policy:secrets
+
+  devenv:
+    name: Check devenv
+    needs: secrets
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Nix and devenv
+        uses: $/setup
+        with:
+          cache: ${{ vars.NIKS3_URL }}
+          token: ${{ secrets.NIKS3_READ_TOKEN }}
+          devenv: gauntlet
+      - name: Check devenv
+        uses: $/policy
+        with:
+          task: policy:devenv
+
+  test:
+    name: Run tests
+    needs: devenv
+    runs-on: ${{ vars.RUNNER || 'ubuntu-26.04' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Nix and devenv
+        uses: $/setup
+        with:
+          cache: ${{ vars.NIKS3_URL }}
+          token: ${{ secrets.NIKS3_READ_TOKEN }}
+      - name: Run tests
+        uses: $/test
+      - name: Build and test the flake
+        if: hashFiles('flake.nix') != ''
+        uses: $/policy
+        with:
+          task: build:flake
+      - name: Upload to the cache
+        if: github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write'
+        uses: $/policy
+        with:
+          task: upload:cache

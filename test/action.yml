@@ -1,0 +1,9 @@
+name: Test
+description: Runs devenv test, with the result on top
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: '"$ACTION/run.sh"'
+      env:
+        ACTION: ${{ github.action_path }}

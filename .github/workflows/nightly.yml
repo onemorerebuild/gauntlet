@@ -11,6 +11,23 @@ permissions:
 concurrency: nightly
 
 jobs:
+  # The app trusts this file on dev and needs no key.
+  app:
+    runs-on: ubuntu-26.04
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: app
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          owner: ${{ github.repository_owner }}
+          permission-metadata: read
+
+      - run: gh api installation/repositories --jq '.repositories[].full_name'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+
   plan:
     runs-on: ubuntu-26.04
     outputs:

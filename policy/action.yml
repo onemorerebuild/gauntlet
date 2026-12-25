@@ -1,0 +1,15 @@
+name: Policy
+description: Runs one task of the devenv of gauntlet on a repository. Needs setup.
+inputs:
+  task:
+    description: Name of the task, such as policy:secrets
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: devenv tasks run "$TASK"
+      env:
+        TASK: ${{ inputs.task }}
+        REPO: ${{ github.workspace }}
