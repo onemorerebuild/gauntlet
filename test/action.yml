@@ -1,5 +1,8 @@
 name: Test
 description: Runs devenv test, with the result on top
+inputs:
+  image:
+    description: The image to run it in, instead of on this machine
 runs:
   using: composite
   steps:
@@ -7,3 +10,4 @@ runs:
       run: '"$ACTION/run.sh"'
       env:
         ACTION: ${{ github.action_path }}
+        IMAGE: ${{ inputs.image }}

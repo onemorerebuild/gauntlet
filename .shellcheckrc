@@ -1,0 +1,2 @@
+# A commit checks only what changed, and then it has to read what that sources itself
+external-sources=true

@@ -2,7 +2,7 @@ name: Gauntlet
 
 on:
   push:
-    branches-ignore: [main, "gh-readonly-queue/**"]
+    branches-ignore: ["gh-readonly-queue/**"]
   merge_group:
 
 jobs:
@@ -11,5 +11,6 @@ jobs:
       contents: read
       actions: read
       id-token: write
+      packages: write
     uses: ./.github/workflows/verify.yml
     secrets: inherit

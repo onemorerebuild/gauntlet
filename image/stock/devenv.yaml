@@ -1,0 +1,13 @@
+require_version: ">=2.4.1"
+
+inputs:
+  nixpkgs:
+    url: github:cachix/devenv-nixpkgs/b85fb0e0ef73cf33bd9411b5cb0329e107265c8d
+  devenv:
+    url: github:cachix/devenv/16e9fae1ebbb34c5a8d5a80722a89ad012d45ce5?dir=src/modules
+  loadout:
+    url: github:onemorerebuild/loadout/dev
+    flake: false
+
+imports:
+  - loadout/bases/default
