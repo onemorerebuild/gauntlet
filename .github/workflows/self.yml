@@ -5,6 +5,9 @@ on:
     branches-ignore: [main, "gh-readonly-queue/**"]
   merge_group:
 
+permissions:
+  contents: read
+
 jobs:
   gauntlet:
     permissions:

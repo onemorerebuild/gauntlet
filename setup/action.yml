@@ -12,7 +12,7 @@ runs:
   using: composite
   steps:
     - name: Install Nix
-      uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      uses: step-security/cachix-install-nix-action@604a52a402f29bf4ad9f5b5a96d5c0cd0c7c5cde # v32.1.0
       with:
         extra_nix_config: |
           max-substitution-jobs = 64
