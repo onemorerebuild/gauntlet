@@ -2,7 +2,7 @@ require_version: ">=2.4.1"
 
 inputs:
   loadout:
-    url: github:onemorerebuild/loadout/main
+    url: github:onemorerebuild/loadout/v0.1.0
     flake: false
   # Same commits as the base, so that it starts offline
   nixpkgs:
