@@ -1,0 +1,25 @@
+name: Check the images
+description: Which images of a repository are not made from what is there now?
+inputs:
+  channel:
+    description: Of which branch, dev or main
+    required: true
+  registry-token:
+    description: Token that may read packages
+    required: true
+outputs:
+  make:
+    description: The images to make, or nothing
+    value: ${{ steps.check.outputs.make }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      run: |
+        skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+        "$ACTION/../ci.sh" "$CHANNEL"
+      env:
+        ACTION: ${{ github.action_path }}
+        CHANNEL: ${{ inputs.channel }}
+        TOKEN: ${{ inputs.registry-token }}

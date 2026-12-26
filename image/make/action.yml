@@ -1,0 +1,31 @@
+name: Make images
+description: Makes images of a repository and sends them to the registry. Needs setup.
+inputs:
+  channel:
+    description: Of which branch, dev or main
+    required: true
+  images:
+    description: Which ones
+    required: true
+  registry-token:
+    description: Token that may write packages
+    required: true
+  cache:
+    description: Address of our own cache
+  cache-token:
+    description: Password to read from it
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+        # shellcheck disable=SC2086
+        "$ACTION/../ci.sh" "$CHANNEL" $IMAGES
+      env:
+        ACTION: ${{ github.action_path }}
+        CHANNEL: ${{ inputs.channel }}
+        IMAGES: ${{ inputs.images }}
+        TOKEN: ${{ inputs.registry-token }}
+        CACHE: ${{ inputs.cache }}
+        CACHE_TOKEN: ${{ inputs.cache-token }}

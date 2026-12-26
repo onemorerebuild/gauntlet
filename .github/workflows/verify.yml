@@ -1,14 +1,57 @@
 name: Verify
 
+# Without permissions here: a repository that does not give packages: write goes on without an image, and otherwise it
+# would not start at all.
 on:
   workflow_call:
+    inputs:
+      channel:
+        description: The branch with the images, when that is not dev or main
+        type: string
 
-permissions:
-  contents: read
-  actions: read
-  id-token: write
+env:
+  CHANNEL: ${{ inputs.channel || ((github.ref_name == 'main' || github.event.merge_group.base_ref == 'refs/heads/main') && 'main') || 'dev' }}
 
 jobs:
+  image:
+    name: Make the image
+    if: github.event_name == 'push' && (github.ref_name == 'dev' || github.ref_name == 'main' || github.ref_name == inputs.channel)
+    runs-on: ubuntu-26.04
+    # The checks can do without
+    continue-on-error: true
+    concurrency:
+      group: image-${{ github.ref_name }}
+      queue: max
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Look for changes
+        id: check
+        uses: $/image/check
+        with:
+          channel: ${{ env.CHANNEL }}
+          registry-token: ${{ github.token }}
+      - name: Set up Nix and devenv
+        if: steps.check.outputs.make != ''
+        uses: $/setup
+        with:
+          cache: ${{ vars.NIKS3_URL }}
+          token: ${{ secrets.NIKS3_READ_TOKEN }}
+          devenv: gauntlet
+      - name: Make what changed
+        if: steps.check.outputs.make != ''
+        # The checks wait for this. Everything from scratch takes 5, but sending it can be slow at times.
+        timeout-minutes: 10
+        uses: $/image/make
+        with:
+          channel: ${{ env.CHANNEL }}
+          images: ${{ steps.check.outputs.make }}
+          registry-token: ${{ github.token }}
+          cache: ${{ vars.NIKS3_URL }}
+          cache-token: ${{ secrets.NIKS3_READ_TOKEN }}
+
   secrets:
     name: Check for secrets
     runs-on: ubuntu-26.04
@@ -17,52 +60,108 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Get the image
+        id: image
+        uses: $/image
+        with:
+          names: bare
+          channel: ${{ env.CHANNEL }}
+          registry-token: ${{ github.token }}
+      - name: Check for secrets
+        if: steps.image.outputs.image != ''
+        run: |
+          # shellcheck disable=SC2086
+          docker run $DOCKER_ARGS "$IMAGE" gitleaks git /repo --log-opts="--full-history HEAD" --redact --no-banner
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
       - name: Set up Nix and devenv
+        if: steps.image.outputs.image == ''
         uses: $/setup
         with:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
           devenv: gauntlet
       - name: Check for secrets
+        if: steps.image.outputs.image == ''
         uses: $/policy
         with:
           task: policy:secrets
 
   devenv:
     name: Check devenv
-    needs: secrets
+    needs: image
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - name: Get the image
+        id: image
+        uses: $/image
+        with:
+          names: ${{ github.event.repository.name }} stock
+          channel: ${{ env.CHANNEL }}
+          registry-token: ${{ github.token }}
+          cache: ${{ vars.NIKS3_URL }}
+          cache-token: ${{ secrets.NIKS3_READ_TOKEN }}
+      - name: Check devenv
+        if: steps.image.outputs.image != ''
+        run: |
+          # shellcheck disable=SC2086
+          docker run $DOCKER_ARGS "$IMAGE" in-repo check-devenv
+        env:
+          IMAGE: ${{ steps.image.outputs.image }}
       - name: Set up Nix and devenv
+        if: steps.image.outputs.image == ''
         uses: $/setup
         with:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
           devenv: gauntlet
       - name: Check devenv
+        if: steps.image.outputs.image == ''
         uses: $/policy
         with:
           task: policy:devenv
 
   test:
     name: Run tests
-    needs: devenv
+    needs: [secrets, devenv]
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ${{ vars.RUNNER || 'ubuntu-26.04' }}
+    env:
+      UPLOAD: ${{ github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      # A repository with a flake builds its packages here, and an image cannot do that yet
+      - name: Get the image
+        id: image
+        if: hashFiles('flake.nix') == ''
+        uses: $/image
+        with:
+          names: ${{ github.event.repository.name }} stock
+          channel: ${{ env.CHANNEL }}
+          registry-token: ${{ github.token }}
+          cache: ${{ vars.NIKS3_URL }}
+          cache-token: ${{ secrets.NIKS3_READ_TOKEN }}
+      - name: Run tests
+        if: steps.image.outputs.image != ''
+        uses: $/test
+        with:
+          image: ${{ steps.image.outputs.image }}
       - name: Set up Nix and devenv
+        if: steps.image.outputs.image == '' || env.UPLOAD == 'true'
         uses: $/setup
         with:
           cache: ${{ vars.NIKS3_URL }}
           token: ${{ secrets.NIKS3_READ_TOKEN }}
       - name: Run tests
+        if: steps.image.outputs.image == ''
         uses: $/test
       - name: Build and test the flake
         if: hashFiles('flake.nix') != ''
@@ -70,7 +169,7 @@ jobs:
         with:
           task: build:flake
       - name: Upload to the cache
-        if: github.ref == 'refs/heads/dev' && github.event.repository.custom_properties.cache == 'write'
+        if: env.UPLOAD == 'true'
         uses: $/policy
         with:
           task: upload:cache

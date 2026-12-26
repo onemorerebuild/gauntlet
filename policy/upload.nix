@@ -7,6 +7,9 @@
     shopt -s nullglob
     cd "$REPO"
 
+    # The tests may have run in an image, and then this machine has no shell yet
+    [ -e .devenv/profile ] || env -u DEVENV_ROOT devenv --no-tui shell -- true
+
     # Fails when another machine sends the same file
     push() {
       niks3 push --auth-token-script "$NIKS3_AUTH_TOKEN_SCRIPT" "$@" || {

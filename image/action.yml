@@ -1,0 +1,34 @@
+name: Image
+description: Gets the image in which devenv has everything already. Without one a job goes on with setup.
+inputs:
+  names:
+    description: Which one, the first that exists
+    required: true
+  channel:
+    description: Of which branch, dev or main
+    required: true
+  registry-token:
+    description: Token that may read packages, and the runs of this repository
+    required: true
+  cache:
+    description: Address of our own cache, for what changed since the image
+  cache-token:
+    description: Password to read from it
+outputs:
+  image:
+    description: The image, or nothing
+    value: ${{ steps.get.outputs.image }}
+runs:
+  using: composite
+  steps:
+    - id: get
+      shell: bash
+      run: '"$ACTION/get.sh"'
+      env:
+        ACTION: ${{ github.action_path }}
+        NAMES: ${{ inputs.names }}
+        CHANNEL: ${{ inputs.channel }}
+        TOKEN: ${{ inputs.registry-token }}
+        GH_TOKEN: ${{ inputs.registry-token }}
+        CACHE: ${{ inputs.cache }}
+        CACHE_TOKEN: ${{ inputs.cache-token }}
