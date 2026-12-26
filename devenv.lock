@@ -81,16 +81,16 @@
     "loadout": {
       "flake": false,
       "locked": {
-        "lastModified": 1798235529,
-        "narHash": "sha256-WmEjQH6BuTJILPZbg/W1P0iwr3yUDkOGHx6vfSaIaVA=",
+        "lastModified": 1798317991,
+        "narHash": "sha256-YQeYQ3Y11uCNHmPxEauO7owymSaWQPv068w8KPxXqVI=",
         "owner": "onemorerebuild",
         "repo": "loadout",
-        "rev": "cb833d41261cd9c4d94a755e1b76e9fd92b16326",
+        "rev": "64206f9e1bb08d105c6102640b0797d08c137f9b",
         "type": "github"
       },
       "original": {
         "owner": "onemorerebuild",
-        "ref": "v0.1.0",
+        "ref": "v0.2.0-dev",
         "repo": "loadout",
         "type": "github"
       }

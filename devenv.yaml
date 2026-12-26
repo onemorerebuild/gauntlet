@@ -2,7 +2,7 @@ require_version: ">=2.4.1"
 
 inputs:
   loadout:
-    url: github:onemorerebuild/loadout/v0.1.0
+    url: github:onemorerebuild/loadout/v0.2.0-dev
     flake: false
   # Same commits as the base, so that it starts offline
   nixpkgs:
@@ -11,7 +11,4 @@ inputs:
     url: github:cachix/devenv/16e9fae1ebbb34c5a8d5a80722a89ad012d45ce5?dir=src/modules
 
 imports:
-  - loadout/profiles/nix
-  - loadout/languages/shell
-  - loadout/linters/data/yamllint.nix
-  - loadout/linters/github/actionlint.nix
+  - loadout/profiles/gauntlet
